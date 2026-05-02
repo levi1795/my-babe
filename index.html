@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Vanessa 💖</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: radial-gradient(circle, #000010, #000000);
+    font-family: Arial, sans-serif;
+}
+
+#text {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+    color: #ffb6c1;
+    font-size: 22px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px #ff69b4;
+}
+</style>
+</head>
+
+<body>
+
+<div id="text">Contigo siempre, Vanessa 💕</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 🌌 Partículas tipo galaxia
+const particlesGeometry = new THREE.BufferGeometry();
+const particlesCount = 2500;
+
+const posArray = new Float32Array(particlesCount * 3);
+
+for (let i = 0; i < particlesCount * 3; i++) {
+    posArray[i] = (Math.random() - 0.5) * 30;
+}
+
+particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+const particlesMaterial = new THREE.PointsMaterial({
+    size: 0.04,
+    color: 0xff69b4
+});
+
+const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+scene.add(particles);
+
+// 💖 Crear textura con emoji (corazones / flores)
+function createSpriteTexture(symbol) {
+    const canvas = document.createElement('canvas');
+    const size = 128;
+    canvas.width = size;
+    canvas.height = size;
+
+    const ctx = canvas.getContext('2d');
+    ctx.font = "90px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(symbol, size/2, size/2);
+
+    return new THREE.CanvasTexture(canvas);
+}
+
+// 🌸 Lista de elementos
+const symbols = ["💖","💕","💘","🌸","🌹","✨"];
+
+const orbitObjects = [];
+const total = 20;
+
+for (let i = 0; i < total; i++) {
+    const texture = createSpriteTexture(
+        symbols[Math.floor(Math.random() * symbols.length)]
+    );
+
+    const material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true
+    });
+
+    const sprite = new THREE.Sprite(material);
+
+    const angle = (i / total) * Math.PI * 2;
+    const radius = 6 + Math.random() * 2;
+
+    sprite.userData = {
+        angle: angle,
+        radius: radius,
+        speed: 0.002 + Math.random() * 0.002
+    };
+
+    sprite.scale.set(1.2, 1.2, 1.2);
+
+    orbitObjects.push(sprite);
+    scene.add(sprite);
+}
+
+// 💗 Corazón central
+const heartShape = new THREE.Shape();
+
+heartShape.moveTo(0, 0);
+heartShape.bezierCurveTo(0, 3, -3, 3, -3, 0);
+heartShape.bezierCurveTo(-3, -3, 0, -5, 0, -7);
+heartShape.bezierCurveTo(0, -5, 3, -3, 3, 0);
+heartShape.bezierCurveTo(3, 3, 0, 3, 0, 0);
+
+const heartGeometry = new THREE.ShapeGeometry(heartShape);
+
+const heartMaterial = new THREE.MeshBasicMaterial({
+    color: 0xff1493
+});
+
+const heart = new THREE.Mesh(heartGeometry, heartMaterial);
+heart.scale.set(0.6, 0.6, 0.6);
+
+scene.add(heart);
+
+camera.position.z = 12;
+
+// 🎬 Animación
+function animate() {
+    requestAnimationFrame(animate);
+
+    particles.rotation.y += 0.0005;
+
+    heart.rotation.y += 0.01;
+
+    orbitObjects.forEach(obj => {
+        obj.userData.angle += obj.userData.speed;
+
+        obj.position.x = Math.cos(obj.userData.angle) * obj.userData.radius;
+        obj.position.z = Math.sin(obj.userData.angle) * obj.userData.radius;
+        obj.position.y = Math.sin(obj.userData.angle * 2) * 1.5;
+    });
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// 📱 Responsivo
+window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+});
+</script>
+
+</body>
+</html>
